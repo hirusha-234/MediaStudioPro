@@ -8,7 +8,7 @@ import urllib.request
 from app.config import load_hf_token
 from app.utils import SafeHFRedirectHandler, fmt_eta
 
-FALLBACK_REPOS = {
+WHISPER_REPOS = {
     "tiny": "Systran/faster-whisper-tiny",
     "base": "Systran/faster-whisper-base",
     "small": "Systran/faster-whisper-small",
@@ -30,13 +30,7 @@ def _build_ssl_context() -> ssl.SSLContext:
 
 
 def _resolve_repo_id(model_name: str) -> str:
-    try:
-        from faster_whisper.utils import _MODELS
-        if model_name in _MODELS:
-            return _MODELS[model_name]
-    except Exception:
-        pass
-    return FALLBACK_REPOS.get(model_name, f"Systran/faster-whisper-{model_name}")
+    return WHISPER_REPOS.get(model_name, f"Systran/faster-whisper-{model_name}")
 
 
 def download_whisper_model_with_progress(model_name: str, target_dir: str, q, is_cancelled) -> bool:
@@ -103,6 +97,7 @@ def download_whisper_model_with_progress(model_name: str, target_dir: str, q, is
         if hf_token:
             headers["Authorization"] = f"Bearer {hf_token}"
 
+        q.put(("status", f"Connecting to download '{model_name}' [{rel_path}] ({idx}/{len(repo_files)})..."))
         q.put(("log", f"  [{idx}/{len(repo_files)}] {rel_path} ({f_size / (1024 * 1024):.1f} MB)"))
 
         for attempt in range(1, 4):
