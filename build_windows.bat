@@ -2,13 +2,17 @@
 setlocal
 call .venv\Scripts\activate.bat
 
-pip install --upgrade pyinstaller
+pip install --upgrade pyinstaller certifi
 
 pyinstaller --noconfirm --clean --windowed --name "MediaStudioPro" ^
   --collect-all customtkinter ^
   --collect-all faster_whisper ^
   --collect-all ctranslate2 ^
   --collect-all onnxruntime ^
+  --collect-all huggingface_hub ^
+  --collect-all tokenizers ^
+  --collect-all av ^
+  --collect-all certifi ^
   --collect-all static_ffmpeg ^
   main.py
 
