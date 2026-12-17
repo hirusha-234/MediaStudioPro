@@ -1,0 +1,6 @@
+# requirements.txt
+customtkinter
+faster-whisper
+huggingface_hub
+static-ffmpeg
+numpy
